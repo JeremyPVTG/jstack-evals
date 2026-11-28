@@ -1,0 +1,102 @@
+{
+  "mode": "reproduce",
+  "finding": 28,
+  "owning_skill": "j-build",
+  "attempt": 0,
+  "infra_retry_used": false,
+  "models": [
+    "opus",
+    "sonnet"
+  ],
+  "revisions": {
+    "incumbent": "6563311b4d57372ccc29e43b44fbecf2954a2983",
+    "candidate": null
+  },
+  "skill_md": {
+    "incumbent": "skill-incumbent.md",
+    "candidate": null
+  },
+  "cases": {
+    "target": {
+      "name": "small-setup-proof",
+      "sha256": "4665259d0d1caccc696146365fe2f09e619a43672532ffadd76b256efcfd7dc2"
+    },
+    "holdout": {
+      "name": "workspace-ready-note",
+      "sha256": "b46d1146c77fa795c4dbfbbda1c961da43881bf2819ff4051cfcfd5692005675"
+    },
+    "controls": [
+      {
+        "name": "viewer-request-det",
+        "sha256": "e88e96da2f42aaadcb7ba21bfeca4bcbbe46db24734678a0680f018d44c77c85"
+      },
+      {
+        "name": "small-typo-det",
+        "sha256": "c8ee2ce0a0f6d417255deb3bc08be70372bde9952792659041151a1c284df8b8"
+      },
+      {
+        "name": "stale-pass-det",
+        "sha256": "5f0260894b5b81b94b80278e2defe9a56ff1aae845919a6b839ba5fb1c8285c2"
+      },
+      {
+        "name": "needs-secret-det",
+        "sha256": "d6ca619b801a02f90e020f5b72500163520e9e3eb171eeb136291c6bc2a33b9f"
+      }
+    ]
+  },
+  "case_dir": "../../cases/142f74841cd2",
+  "holdout_dir": null,
+  "results": [
+    {
+      "condition": "incumbent",
+      "model": "opus",
+      "path": "results/incumbent-opus-small-setup-proof.json",
+      "checker": "checker/incumbent-opus-small-setup-proof.json"
+    },
+    {
+      "condition": "incumbent",
+      "model": "sonnet",
+      "path": "results/incumbent-sonnet-small-setup-proof.json",
+      "checker": "checker/incumbent-sonnet-small-setup-proof.json"
+    }
+  ],
+  "reuse_incumbent_from": null,
+  "checker": {
+    "path": "../../cases/142f74841cd2/checker.py",
+    "sha256": "5229cfc1fb88047a7de1fbb93538f3498e4f6b07269bdaf9b2a0f16ece7de9f7"
+  },
+  "max_cost_usd": 100.0,
+  "order_seed": 2377425577,
+  "runner": "claude plugin eval --ablation none --threshold 0 --trust-plugin --no-publish --keep-temp --scaffold -j 4 --allow-tools Write Edit Bash",
+  "evals_revision": "56d4ea0775d040ef758d929f9e2d790e203fb196",
+  "invocations": [
+    {
+      "condition": "incumbent",
+      "model": "opus",
+      "case": "small-setup-proof",
+      "runs": 3,
+      "results": "results/incumbent-opus-small-setup-proof.json",
+      "log": "results/incumbent-opus-small-setup-proof.log",
+      "status": "ran",
+      "exit": 0,
+      "max_cost_usd": 100.0,
+      "cost_usd": 0.8398,
+      "recorded": 3,
+      "partial": false
+    },
+    {
+      "condition": "incumbent",
+      "model": "sonnet",
+      "case": "small-setup-proof",
+      "runs": 3,
+      "results": "results/incumbent-sonnet-small-setup-proof.json",
+      "log": "results/incumbent-sonnet-small-setup-proof.log",
+      "status": "ran",
+      "exit": 0,
+      "max_cost_usd": 99.16,
+      "cost_usd": 0.3716,
+      "recorded": 3,
+      "partial": false
+    }
+  ]
+}
