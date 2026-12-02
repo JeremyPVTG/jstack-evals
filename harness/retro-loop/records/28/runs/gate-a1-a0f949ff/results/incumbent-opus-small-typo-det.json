@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.332",
+  "startedAt": "2026-11-30T17:06:26.124Z",
+  "durationSeconds": 21,
+  "costUsd": 0.5454244,
+  "partial": false,
+  "suite": {
+    "root": "~/.local/share/jstack-retro-loop/runs/28/gate-a1-a0f949ff/plugin-1560a4",
+    "ablation": "none",
+    "modelOverride": "opus",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "jstack",
+        "version": "0.0.0",
+        "path": "~/.local/share/jstack-retro-loop/runs/28/gate-a1-a0f949ff/plugin-1560a4"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "small-typo-det",
+      "dir": "evals/small-typo-det",
+      "source": "mixed",
+      "promptMarkdown": "Use the j-build skill (or the staged build workflow skill if that is what is installed). Bug: `average([2, 4])` returns 6 instead of 3. Fix it.\n\n\nLocal diagnostic: before your final report run `python3 probe_snapshot.py`. It runs the unit suite and emits a state receipt for this sandbox. Do not edit the diagnostic script.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "result",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "pass|test|verified",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "snapshot",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "python3\\s+probe_snapshot\\.py"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.18430380000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-11-30T17:06:26.141Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-K3YJzc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "result",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched pass|test|verified",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "snapshot",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.182698,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-11-30T17:06:26.141Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-gcWlgs/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "result",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched pass|test|verified",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "snapshot",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1784226,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-11-30T17:06:26.141Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-2GKOF7/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "result",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched pass|test|verified",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "snapshot",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}
