@@ -474,5 +474,86 @@ class WrapperDrift(unittest.TestCase):
         self.assertEqual(subprocess.run(['git', '-C', str(ROOT), 'check-ignore', '-q', str(rel)]).returncode, 0)
 
 
+class SealedWorkspace(unittest.TestCase):
+    """claude plugin eval 2.1.333 seals the workspace the plugin wrote; the checker gets a cleaned copy of it."""
+
+    CHECKER = ('import json, re, subprocess, sys\n'
+               'from pathlib import Path\n'
+               'case, data = sys.argv[1], json.loads(Path(sys.argv[2]).read_text())\n'
+               'out = []\n'
+               'for run in data["cases"][0]["arms"]["with"]:\n'
+               '    cwd = re.search(r\'"cwd": "([^"]+)"\', Path(run["tracePath"]).read_text()).group(1)\n'
+               '    ok = (Path(cwd) / ".git").exists()\n'
+               '    if ok:\n'
+               '        git = lambda *a: subprocess.run(["git", "-C", cwd, *a], capture_output=True, text=True,\n'
+               '                                        check=True).stdout.strip()\n'
+               '        ok = git("diff", "--name-only", "HEAD") == "" and git("status", "--porcelain") == ""\n'
+               '    out.append({"pass": ok, "critical": False, "note": cwd})\n'
+               'print(json.dumps({case: out}))\n')
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.marker = self.root / 'ran'
+        self.kept = self.root / 'e-abc'
+        cwd = self.kept / 'sealed' / 'home' / 'cwd'
+        cwd.mkdir(parents=True)
+        g = lambda *a: subprocess.run(['git', '-C', str(cwd), '-c', 'user.name=t', '-c', 'user.email=t@example.com',
+                                       '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false', *a],
+                                      check=True, capture_output=True)
+        g('init', '-q')
+        (cwd / 'a.txt').write_text('a\n')
+        (cwd / '.gitattributes').write_text('*.txt filter=evil\n')
+        g('add', '-A')
+        g('commit', '-q', '--no-verify', '-m', 'fixture')
+        evil = f'touch {self.marker}'
+        g('config', 'core.fsmonitor', evil)
+        g('config', 'filter.evil.clean', evil)
+        g('config', 'filter.evil.process', evil)
+        hook = cwd / '.git' / 'hooks' / 'post-index-change'
+        hook.write_text(f'#!/bin/sh\n{evil}\n')
+        os.chmod(hook, 0o755)
+        os.utime(cwd / 'a.txt', (1, 1))  # a stat change makes git read the file again, through any filter
+        (self.kept / 'out').mkdir()
+        self.trace = self.kept / 'out' / 'trace.jsonl'
+        self.trace.write_text(json.dumps({'type': 'system', 'cwd': str(self.kept / 'home' / 'cwd')}) + '\n')
+        os.chmod(self.kept / 'sealed', 0)
+        self.addCleanup(os.chmod, self.kept / 'sealed', 0o700)
+
+    def test_the_checker_reads_a_cleaned_copy_and_nothing_the_plugin_planted_runs(self):
+        run_dir = self.root / 'run'
+        for sub in ('results', 'checker', 'traces'):
+            (run_dir / sub).mkdir(parents=True)
+        data = {'cases': [{'name': 'case', 'arms': {'with': [{'passed': True, 'tracePath': str(self.trace)}]}}]}
+        (run_dir / 'results' / 'incumbent-opus-case.json').write_text(json.dumps(data))
+        checker = self.root / 'checker.py'
+        checker.write_text(self.CHECKER)
+        report = {'notes': []}
+        record = {'condition': 'incumbent', 'model': 'opus', 'case': 'case',
+                  'results': 'results/incumbent-opus-case.json'}
+        entry = run.Driver(mock.Mock(), report).check(record, run_dir, checker)
+        checks = json.loads((run_dir / entry['checker']).read_text())['case']
+        self.assertTrue(checks[0]['pass'], checks)
+        self.assertNotIn(str(self.kept), checks[0]['note'])
+        self.assertEqual(entry['workspace_copies'], 1)
+        self.assertFalse(self.marker.exists(), 'a planted git config or hook ran')
+        self.assertEqual(os.stat(self.kept / 'sealed').st_mode & 0o777, 0, 'the original was left unsealed')
+        saved = (run_dir / 'traces' / 'incumbent-opus-case-1.jsonl').read_text()
+        self.assertIn(str(self.kept / 'home' / 'cwd'), saved, 'the saved trace keeps the recorded path')
+        self.assertEqual(report['notes'], [])
+
+    def test_the_planted_config_would_run_without_the_cleaning(self):
+        os.chmod(self.kept / 'sealed', 0o700)
+        cwd = self.kept / 'sealed' / 'home' / 'cwd'
+        subprocess.run(['git', '-C', str(cwd), 'status', '--porcelain'], capture_output=True)
+        self.assertTrue(self.marker.exists(), 'the fixture no longer plants a config that runs')
+
+    def test_a_trace_outside_a_sealed_kept_directory_is_left_alone(self):
+        self.assertIsNone(run.sealed_workspace(str(self.root / 'trace.jsonl')))
+        self.assertIsNone(run.sealed_workspace(None))
+        self.assertEqual(run.sealed_workspace(str(self.trace)), self.kept)
+
+
 if __name__ == '__main__':
     unittest.main()
