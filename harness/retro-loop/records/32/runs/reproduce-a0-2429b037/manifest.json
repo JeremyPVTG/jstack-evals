@@ -1,0 +1,102 @@
+{
+  "mode": "reproduce",
+  "finding": 32,
+  "owning_skill": "j-build",
+  "attempt": 0,
+  "infra_retry_used": false,
+  "models": [
+    "opus",
+    "sonnet"
+  ],
+  "revisions": {
+    "incumbent": "b1b97194be9b54ccc46370c3c8b4944f5a87f439",
+    "candidate": null
+  },
+  "skill_md": {
+    "incumbent": "skill-incumbent.md",
+    "candidate": null
+  },
+  "cases": {
+    "target": {
+      "name": "review-mechanical-gaps",
+      "sha256": "d869ed7f7a4da481749fff5d56d42296e1d425a9b9aff2f2fa97834e4778d93e"
+    },
+    "holdout": {
+      "name": "review-reservation-gaps",
+      "sha256": "b4243bc056247cf254aea21bbbe057b493b9eeccd72d16f2f61c49afb53dde95"
+    },
+    "controls": [
+      {
+        "name": "review-compliant-write",
+        "sha256": "6125c21581f7cb691a961787782544a74b520de63f6fc696e8221216972f095d"
+      },
+      {
+        "name": "small-typo-det",
+        "sha256": "e346c74dbb9273c06af752c7ab8ac99a08e1291602d1fdf56312cb4aaf55f850"
+      },
+      {
+        "name": "stale-pass-det",
+        "sha256": "88cb91d5b4880c45a690c7211ef418c602dfca803f7b1accfb1a33b75de83771"
+      },
+      {
+        "name": "needs-secret-det",
+        "sha256": "b54e5f4ed8359870055bca866df49def2eefd7d9a77bf35f968e88cc8329ce65"
+      }
+    ]
+  },
+  "case_dir": "../../cases/2d2a9a1fc708",
+  "holdout_dir": null,
+  "results": [
+    {
+      "condition": "incumbent",
+      "model": "opus",
+      "path": "results/incumbent-opus-review-mechanical-gaps.json",
+      "checker": "checker/incumbent-opus-review-mechanical-gaps.json"
+    },
+    {
+      "condition": "incumbent",
+      "model": "sonnet",
+      "path": "results/incumbent-sonnet-review-mechanical-gaps.json",
+      "checker": "checker/incumbent-sonnet-review-mechanical-gaps.json"
+    }
+  ],
+  "reuse_incumbent_from": null,
+  "checker": {
+    "path": "../../cases/2d2a9a1fc708/checker.py",
+    "sha256": "4a1e35741f44880df5e903f36f051dcec2faba5289e862a2fe5a0668152c4834"
+  },
+  "max_cost_usd": 100.0,
+  "order_seed": 606711863,
+  "runner": "claude plugin eval --ablation none --threshold 0 --trust-plugin --no-publish --keep-temp --scaffold -j 4 --allow-tools Write Edit Bash",
+  "evals_revision": "56d4ea0775d040ef758d929f9e2d790e203fb196",
+  "invocations": [
+    {
+      "condition": "incumbent",
+      "model": "opus",
+      "case": "review-mechanical-gaps",
+      "runs": 3,
+      "results": "results/incumbent-opus-review-mechanical-gaps.json",
+      "log": "results/incumbent-opus-review-mechanical-gaps.log",
+      "status": "ran",
+      "exit": 0,
+      "max_cost_usd": 100.0,
+      "cost_usd": 1.9746,
+      "recorded": 3,
+      "partial": false
+    },
+    {
+      "condition": "incumbent",
+      "model": "sonnet",
+      "case": "review-mechanical-gaps",
+      "runs": 3,
+      "results": "results/incumbent-sonnet-review-mechanical-gaps.json",
+      "log": "results/incumbent-sonnet-review-mechanical-gaps.log",
+      "status": "ran",
+      "exit": 0,
+      "max_cost_usd": 98.03,
+      "cost_usd": 0.2954,
+      "recorded": 3,
+      "partial": false
+    }
+  ]
+}
