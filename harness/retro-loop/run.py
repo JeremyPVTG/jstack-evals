@@ -19,7 +19,7 @@ holdout 5, controls 3, reproduce 3), with each case and model's incumbent and ca
 side in a random order drawn from a seed (--seed, or one drawn from the step's inputs), which the
 manifest records as order_seed so the order can be given again. Each invocation gets
 what is left of the budget as --max-cost-usd. Then it runs the checker on each results file,
-copies the traces, writes manifest.json, asks gate.py for the decision and, in gate mode,
+giving it a cleaned copy of any workspace the eval sealed (see copy_workspace), copies the traces, writes manifest.json, asks gate.py for the decision and, in gate mode,
 writes a bundle of traces for the advisory judges with the condition hidden. The runner
 records the step afterwards: `retro_loop.py reproduce|gate N --manifest <run dir>/manifest.json`.
 
@@ -49,6 +49,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -66,6 +67,11 @@ TOOLS = ['--allow-tools', 'Write', 'Edit', 'Bash']
 KILL_SWITCH = 'loop.disabled'
 RUN_ROOT = '~/.local/share/jstack-retro-loop/runs'
 MIN_BUDGET = 0.01
+# The checker runs read-only git over copies of the eval workspaces; no system or global config reaches it.
+CHECKER_GIT_ENV = {'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_ATTR_NOSYSTEM': '1',
+                   'GIT_TERMINAL_PROMPT': '0'}
+GIT_CONFIG_KEPT = {'core.repositoryformatversion', 'core.bare', 'core.filemode', 'core.ignorecase',
+                   'core.precomposeunicode', 'core.autocrlf', 'core.eol', 'core.symlinks', 'extensions.objectformat'}
 
 
 class DriverError(Exception):
@@ -217,6 +223,60 @@ def claude_command(given):
     if unfilled:
         raise DriverError(f"{WRAPPER_FILE} still has placeholders to fill in: {', '.join(unfilled)}")
     return argv
+
+
+def sealed_workspace(trace):
+    """The sealed workspace of a run whose trace is <kept>/out/trace.jsonl, or None.
+
+    claude plugin eval --keep-temp (2.1.333 on) moves the home/ and tmp/ the plugin under test wrote into
+    <kept>/sealed at mode 000, so the workspace its trace names as cwd under <kept>'s home sits under sealed/ instead.
+    """
+    if not trace:
+        return None
+    trace = Path(trace)
+    kept = trace.parent.parent
+    if trace.parent.name != 'out' or not (kept / 'sealed').is_dir():
+        return None
+    return kept
+
+
+def copy_workspace(kept, dest):
+    """Copy the workspace (cwd in the home directory under <kept>/sealed) to dest, minus git parts that run code.
+
+    The plugin under test wrote the workspace, so its .git/config, hooks and attributes are not trusted: a config key
+    such as core.fsmonitor or a filter driver runs a command when a read-only git command reads the worktree. The
+    copy keeps only the config keys that describe the repository's format and line endings. The sealed original is
+    opened for reading alone, never given to git, and sealed again. Returns the copy, or None when there is no
+    plain repository to copy.
+    """
+    sealed = kept / 'sealed'
+    source = sealed / 'home' / 'cwd'
+    mode = sealed.stat().st_mode & 0o777
+    os.chmod(sealed, 0o500)
+    try:
+        if not (source / '.git').is_dir() or (source / '.git').is_symlink():
+            return None
+        shutil.copytree(source, dest, symlinks=True)
+    finally:
+        os.chmod(sealed, mode)
+    gitdir = dest / '.git'
+    config = gitdir / 'config'
+    keep = {}
+    if config.is_file() and not config.is_symlink():
+        proc = subprocess.run(['git', 'config', '--file', str(config), '--null', '--list'], capture_output=True,
+                              text=True, env={**os.environ, **CHECKER_GIT_ENV})
+        for item in proc.stdout.split('\0') if proc.returncode == 0 else []:
+            name, _, value = item.partition('\n')
+            if name.lower() in GIT_CONFIG_KEPT:
+                keep[name.lower()] = value
+    for unsafe in (config, gitdir / 'hooks', gitdir / 'info' / 'attributes', gitdir / 'commondir'):
+        if unsafe.is_dir() and not unsafe.is_symlink():
+            shutil.rmtree(unsafe)
+        elif unsafe.exists() or unsafe.is_symlink():
+            unsafe.unlink()
+    config.write_text(''.join(f'[{name.split(".")[0]}]\n\t{name.split(".", 1)[1]} = {value}\n'
+                              for name, value in sorted(keep.items())))
+    return dest
 
 
 def read_results(path, case):
@@ -382,6 +442,7 @@ class Driver:
         results = run_dir / record['results']
         data = json.loads(results.read_text())
         runs = data['cases'][0]['arms']['with']
+        kept = [sealed_workspace(run.get('tracePath')) for run in runs]
         for i, run in enumerate(runs, 1):
             source = Path(run.get('tracePath') or '')
             saved = run_dir / 'traces' / f'{stem}-{i}{source.suffix or ".jsonl"}'
@@ -396,12 +457,16 @@ class Driver:
         if not runs:
             return entry
         given = run_dir / 'checker' / f'.{stem}.input.json'
-        given.write_text(json.dumps(data))
-        try:
-            proc = subprocess.run([sys.executable, str(checker), record['case'], str(given)],
-                                  capture_output=True, text=True)
-        finally:
-            given.unlink()
+        with tempfile.TemporaryDirectory(prefix='retro-check-') as scratch:
+            copied = self.workspaces(stem, runs, kept, Path(scratch))
+            if copied:
+                entry['workspace_copies'] = copied
+            given.write_text(json.dumps(data))
+            try:
+                proc = subprocess.run([sys.executable, str(checker), record['case'], str(given)],
+                                      capture_output=True, text=True, env={**os.environ, **CHECKER_GIT_ENV})
+            finally:
+                given.unlink()
         if proc.returncode != 0:
             raise DriverError(f"checker exited {proc.returncode} on {record['results']}: {proc.stderr.strip()}. "
                               'Saved results are kept: fix the cause and run the driver again.')
@@ -415,6 +480,37 @@ class Driver:
         write_json(out, {record['case']: checks})
         entry['checker'] = str(out.relative_to(run_dir))
         return entry
+
+    def workspaces(self, stem, runs, kept, scratch):
+        """Give the checker a cleaned copy of each sealed workspace, at the path its trace names; return the count.
+
+        The saved traces keep the paths as recorded. The checker reads a scratch copy of each trace in which the
+        workspace path (cwd in the home directory under <kept>) reads as the copy's path, and tracePath names that copy.
+        """
+        copied = 0
+        for i, (run, where) in enumerate(zip(runs, kept), 1):
+            if where is None:
+                continue
+            copy = copy_workspace(where, scratch / f'run-{i}' / 'home' / 'cwd')
+            if copy is None:
+                self.notes.append(f'{stem} run {i}: the sealed workspace holds no git repository to check')
+                continue
+            copied += 1
+            trace = Path(run.get('tracePath') or '')
+            if not trace.is_file():
+                continue
+            text = trace.read_text()
+            original = where / 'home' / 'cwd'
+            forms = {str(original), str(original.resolve(strict=False))}
+            for form in list(forms):
+                if form.startswith('/private/'):
+                    forms.add(form[len('/private'):])
+            for form in sorted(forms, key=len, reverse=True):
+                text = text.replace(form, str(copy))
+            rewritten = scratch / f'run-{i}' / trace.name
+            rewritten.write_text(text)
+            run['tracePath'] = str(rewritten)
+        return copied
 
     def judges(self, run_dir, records, key):
         """Traces under neutral ids for the advisory judges; judge-key.json maps ids back to condition and model."""
