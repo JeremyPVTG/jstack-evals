@@ -22,8 +22,9 @@ Layout under RECORDS/<finding>/:
 so each freeze of a finding has its own folder. A second attempt's record also copies the
 incumbent runs it reused, without their ledger extract. Plugins, logs, traces and the judge
 bundle stay in the run directory. The home directory is written as ~ in copied results, checker
-output and the ledger extract; case files are copied byte for byte, as they are now, since their
-hashes are checked.
+output, the ledger extract and the eval author's other top-level text files (FROZEN.md, helper
+scripts). Case directories and the checker the manifest pins are copied byte for byte, as they are
+now, since their hashes are checked.
 
 Records are append-only: a file already in the record must have the same bytes, so recording a
 run again changes nothing, and two record pull requests that copy the same run merge cleanly.
@@ -69,6 +70,14 @@ def redact(text):
     return text.replace(home, '~') if home not in ('', '/') else text
 
 
+def redact_file(data):
+    """A text file with the home directory written as ~; a file that is not UTF-8 text as it is."""
+    try:
+        return redact(data.decode()).encode()
+    except UnicodeDecodeError:
+        return data
+
+
 def freeze_id(cases):
     return hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest()[:12]
 
@@ -100,7 +109,8 @@ class Record:
                 if path.is_file() and not path.is_symlink():
                     self.add(f"{dest}/{path.relative_to(source).as_posix()}", path.read_bytes())
 
-    def add_cases(self, cases, freeze, with_holdout):
+    def add_cases(self, cases, freeze, with_holdout, pinned=None):
+        """The frozen cases byte for byte; the eval author's top-level files redacted, except the pinned checker."""
         if freeze in self.freezes:
             return
         self.freezes.add(freeze)
@@ -108,7 +118,8 @@ class Record:
             self.add_case(case, self.cases_dir, f'cases/{freeze}')
         for path in sorted(self.cases_dir.iterdir()):
             if path.is_file() and not path.is_symlink():
-                self.add(f'cases/{freeze}/{path.name}', path.read_bytes())
+                data = path.read_bytes()
+                self.add(f'cases/{freeze}/{path.name}', data if path.name == pinned else redact_file(data))
         if with_holdout:
             self.add_case(cases['holdout'], self.holdout_dir, f'holdout/{freeze}')
 
@@ -124,7 +135,10 @@ class Record:
         if mode == 'gate' and self.holdout_dir is None:
             raise RecordError('a gate record needs --holdout: the soft holdout joins the record after its gate')
         freeze = freeze_id(cases)
-        self.add_cases(cases, freeze, mode == 'gate')
+        checker = manifest.get('checker')
+        given = Path(checker['path']) if isinstance(checker, dict) and checker.get('path') else None
+        inside = given is not None and given.parent.resolve() == self.cases_dir
+        self.add_cases(cases, freeze, mode == 'gate', pinned=given.name if inside else None)
         name = run_dir.name
         out = f'runs/{name}'
         copy = dict(manifest)
@@ -136,10 +150,7 @@ class Record:
             copy['skill_md'][condition] = f'skill-{condition}.md' if source else None
             if source:
                 self.add(f'{out}/skill-{condition}.md', (run_dir / source).read_bytes())
-        checker = manifest.get('checker')
-        if isinstance(checker, dict) and checker.get('path'):
-            given = Path(checker['path'])
-            inside = given.parent.resolve() == self.cases_dir
+        if given is not None:
             copy['checker'] = dict(checker, path=f'../../cases/{freeze}/{given.name}' if inside else given.name)
         for entry in manifest.get('results') or []:
             for key in ('path', 'checker'):
