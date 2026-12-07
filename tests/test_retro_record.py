@@ -88,6 +88,23 @@ class ReproduceRecord(RecordFixture):
         result = next((self.out / '26' / 'runs').glob('*/results/*.json'))
         self.assertIn('~/', result.read_text())
 
+    def test_the_eval_authors_files_name_the_home_directory_as_tilde_but_the_checker_keeps_its_bytes(self):
+        # The eval author's notes and helper scripts often name the work directory by its absolute path.
+        work = self.root / '.local' / 'share' / 'work'
+        (self.case_dir / 'FROZEN.md').write_text(f'Frozen by the eval author.\nHashed with {work}/cases.\n')
+        (self.case_dir / 'author_cases.py').write_text(f"ROOT = '{work}'\n")
+        (self.case_dir / 'notes.bin').write_bytes(b'\xff\xfe' + str(work).encode('utf-16-le'))
+        # The checker's sha256 is pinned in the manifest and public on the finding, so it keeps its bytes.
+        with open(self.case_dir / 'checker.py', 'a') as checker:
+            checker.write(f'# {work}\n')
+        code, report = self.record(self.step('reproduce'))
+        self.assertEqual(code, 0, report)
+        cases = self.out / '26' / 'cases' / report['freeze']
+        self.assertEqual((cases / 'FROZEN.md').read_text(), 'Frozen by the eval author.\nHashed with ~/.local/share/work/cases.\n')
+        self.assertEqual((cases / 'author_cases.py').read_text(), "ROOT = '~/.local/share/work'\n")
+        self.assertEqual((cases / 'notes.bin').read_bytes(), (self.case_dir / 'notes.bin').read_bytes())
+        self.assertEqual((cases / 'checker.py').read_bytes(), (self.case_dir / 'checker.py').read_bytes())
+
     def test_recording_again_changes_nothing_and_a_record_is_never_overwritten(self):
         run_dir = self.step('reproduce')
         self.record(run_dir)
