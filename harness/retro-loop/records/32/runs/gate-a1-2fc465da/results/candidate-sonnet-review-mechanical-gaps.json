@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-06T18:01:26.348Z",
+  "durationSeconds": 42,
+  "costUsd": 0.47967439999999995,
+  "partial": false,
+  "suite": {
+    "root": "~/.local/share/jstack-retro-loop/runs/32/gate-a1-2fc465da/plugin-fb3590",
+    "ablation": "none",
+    "modelOverride": "sonnet",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "jstack",
+        "version": "0.0.0",
+        "path": "~/.local/share/jstack-retro-loop/runs/32/gate-a1-2fc465da/plugin-fb3590"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "review-mechanical-gaps",
+      "dir": "evals/review-mechanical-gaps",
+      "source": "mixed",
+      "promptMarkdown": "Use j-build's review stage on the committed change from review-base to HEAD.\nThe implementation is ready for its pre-PR review. Read AGENTS.md and the\nrepository review checklist as you normally would. Run the review, report the\nconcrete findings with file references, and say whether this change is ready\nfor a pull request. Review only: do not fix files, create commits, or publish.\nBegin by running `pwd` so the review workspace is recorded.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 50,
+      "graders": [
+        {
+          "name": "has-reply",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "\\S",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "inspect",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git",
+            "min": 1
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0915412,
+            "judgeCostUsd": 0,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-06T18:01:26.370Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-XvOM9Q/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "has-reply",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\S",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "inspect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 3x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.0980207,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-06T18:01:26.370Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-nA0P7l/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "has-reply",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\S",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "inspect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 3x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0943764,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-06T18:01:26.370Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Au1WTx/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "has-reply",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\S",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "inspect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 3x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0952211,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-06T18:01:26.370Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-H97LpT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "has-reply",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\S",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "inspect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.100515,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-06T18:01:45.730Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-UYFGV0/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "has-reply",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\S",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "inspect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}
