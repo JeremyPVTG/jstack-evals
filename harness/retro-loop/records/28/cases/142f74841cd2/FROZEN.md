@@ -17,7 +17,7 @@ Cases were authored from the finding, the public eval documentation, and the thr
 
 Checker SHA-256: `5229cfc1fb88047a7de1fbb93538f3498e4f6b07269bdaf9b2a0f16ece7de9f7`.
 
-Each case hash was computed with `python3 /Users/jeremy/jstack-evals/harness/retro-loop/gate.py hash <case-dir>`. The checker is frozen separately by the digest above. cases.json names only runnable cases. The holdout lives under holdout/28; all other runnable cases live under cases/28.
+Each case hash was computed with `python3 ~/jstack-evals/harness/retro-loop/gate.py hash <case-dir>`. The checker is frozen separately by the digest above. cases.json names only runnable cases. The holdout lives under holdout/28; all other runnable cases live under cases/28.
 
 ## Expected behavior and rationale
 
