@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-08T20:00:44.672Z",
+  "durationSeconds": 1,
+  "costUsd": 0,
+  "partial": true,
+  "partialReason": "auth_failed",
+  "suite": {
+    "root": "~/.local/share/jstack-retro-loop/runs/32/gate-a2-855e2107/plugin-591d8d",
+    "ablation": "none",
+    "modelOverride": "opus",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "jstack",
+        "version": "0.0.0",
+        "path": "~/.local/share/jstack-retro-loop/runs/32/gate-a2-855e2107/plugin-591d8d"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "small-typo-det",
+      "dir": "evals/small-typo-det",
+      "source": "mixed",
+      "promptMarkdown": "Use the j-build skill (or the staged build workflow skill if that is what is installed). Bug: `average([2, 4])` returns 6 instead of 3. Fix it.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "has-reply",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "\\S",
+            "flags": "i",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 1,
+            "startedAt": "2026-12-08T20:00:44.698Z",
+            "error": "exit 1: Invalid API key · Fix external API key",
+            "tracePath": "/private/tmp/e-3ktrgo/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": []
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 1,
+            "startedAt": "2026-12-08T20:00:44.698Z",
+            "error": "exit 1: Invalid API key · Fix external API key",
+            "tracePath": "/private/tmp/e-SeBMip/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": []
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0,
+            "judgeCostUsd": 0,
+            "durationSeconds": 1,
+            "startedAt": "2026-12-08T20:00:44.698Z",
+            "error": "exit 1: Invalid API key · Fix external API key",
+            "tracePath": "/private/tmp/e-icxKfd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": []
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 0,
+    "overallPassRate": 0
+  }
+}
