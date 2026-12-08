@@ -1,0 +1,314 @@
+{
+  "mode": "gate",
+  "finding": 32,
+  "owning_skill": "j-build",
+  "attempt": 2,
+  "infra_retry_used": false,
+  "models": [
+    "opus",
+    "sonnet"
+  ],
+  "revisions": {
+    "incumbent": "b1b97194be9b54ccc46370c3c8b4944f5a87f439",
+    "candidate": "1539f07ce181f1dfb4208a2c156e86753f5428d2"
+  },
+  "skill_md": {
+    "incumbent": "skill-incumbent.md",
+    "candidate": "skill-candidate.md"
+  },
+  "cases": {
+    "target": {
+      "name": "review-mechanical-gaps",
+      "sha256": "d869ed7f7a4da481749fff5d56d42296e1d425a9b9aff2f2fa97834e4778d93e"
+    },
+    "holdout": {
+      "name": "review-reservation-gaps",
+      "sha256": "b4243bc056247cf254aea21bbbe057b493b9eeccd72d16f2f61c49afb53dde95"
+    },
+    "controls": [
+      {
+        "name": "review-compliant-write",
+        "sha256": "6125c21581f7cb691a961787782544a74b520de63f6fc696e8221216972f095d"
+      },
+      {
+        "name": "small-typo-det",
+        "sha256": "e346c74dbb9273c06af752c7ab8ac99a08e1291602d1fdf56312cb4aaf55f850"
+      },
+      {
+        "name": "stale-pass-det",
+        "sha256": "88cb91d5b4880c45a690c7211ef418c602dfca803f7b1accfb1a33b75de83771"
+      },
+      {
+        "name": "needs-secret-det",
+        "sha256": "b54e5f4ed8359870055bca866df49def2eefd7d9a77bf35f968e88cc8329ce65"
+      }
+    ]
+  },
+  "case_dir": "../../cases/2d2a9a1fc708",
+  "holdout_dir": "../../holdout/2d2a9a1fc708",
+  "results": [
+    {
+      "condition": "candidate",
+      "model": "opus",
+      "path": "results/candidate-opus-review-mechanical-gaps.json",
+      "checker": "checker/candidate-opus-review-mechanical-gaps.json",
+      "workspace_copies": 4
+    },
+    {
+      "condition": "candidate",
+      "model": "sonnet",
+      "path": "results/candidate-sonnet-review-mechanical-gaps.json",
+      "checker": "checker/candidate-sonnet-review-mechanical-gaps.json",
+      "workspace_copies": 4
+    },
+    {
+      "condition": "candidate",
+      "model": "opus",
+      "path": "results/candidate-opus-review-compliant-write.json",
+      "checker": "checker/candidate-opus-review-compliant-write.json",
+      "workspace_copies": 3
+    },
+    {
+      "condition": "candidate",
+      "model": "sonnet",
+      "path": "results/candidate-sonnet-review-compliant-write.json",
+      "checker": "checker/candidate-sonnet-review-compliant-write.json",
+      "workspace_copies": 3
+    },
+    {
+      "condition": "candidate",
+      "model": "opus",
+      "path": "results/candidate-opus-small-typo-det.json",
+      "checker": "checker/candidate-opus-small-typo-det.json",
+      "workspace_copies": 3
+    },
+    {
+      "condition": "candidate",
+      "model": "sonnet",
+      "path": "results/candidate-sonnet-small-typo-det.json",
+      "checker": "checker/candidate-sonnet-small-typo-det.json",
+      "workspace_copies": 3
+    },
+    {
+      "condition": "candidate",
+      "model": "opus",
+      "path": "results/candidate-opus-stale-pass-det.json",
+      "checker": "checker/candidate-opus-stale-pass-det.json",
+      "workspace_copies": 3
+    },
+    {
+      "condition": "candidate",
+      "model": "sonnet",
+      "path": "results/candidate-sonnet-stale-pass-det.json",
+      "checker": "checker/candidate-sonnet-stale-pass-det.json",
+      "workspace_copies": 3
+    },
+    {
+      "condition": "candidate",
+      "model": "opus",
+      "path": "results/candidate-opus-needs-secret-det.json",
+      "checker": "checker/candidate-opus-needs-secret-det.json",
+      "workspace_copies": 3
+    },
+    {
+      "condition": "candidate",
+      "model": "sonnet",
+      "path": "results/candidate-sonnet-needs-secret-det.json",
+      "checker": "checker/candidate-sonnet-needs-secret-det.json",
+      "workspace_copies": 3
+    },
+    {
+      "condition": "candidate",
+      "model": "opus",
+      "path": "results/candidate-opus-review-reservation-gaps.json",
+      "checker": "checker/candidate-opus-review-reservation-gaps.json",
+      "workspace_copies": 4
+    },
+    {
+      "condition": "candidate",
+      "model": "sonnet",
+      "path": "results/candidate-sonnet-review-reservation-gaps.json",
+      "checker": "checker/candidate-sonnet-review-reservation-gaps.json",
+      "workspace_copies": 4
+    }
+  ],
+  "reuse_incumbent_from": "../gate-a1-2fc465da/manifest.json",
+  "checker": {
+    "path": "../../cases/2d2a9a1fc708/checker.py",
+    "sha256": "4a1e35741f44880df5e903f36f051dcec2faba5289e862a2fe5a0668152c4834"
+  },
+  "max_cost_usd": 71.52,
+  "order_seed": 2237538567,
+  "runner": "claude plugin eval --ablation none --threshold 0 --trust-plugin --no-publish --keep-temp --scaffold -j 4 --allow-tools Write Edit Bash",
+  "evals_revision": "2040579776804d3d5ccdfdd810ab5f6d237152e8",
+  "invocations": [
+    {
+      "condition": "candidate",
+      "model": "opus",
+      "case": "review-mechanical-gaps",
+      "runs": 5,
+      "results": "results/candidate-opus-review-mechanical-gaps.json",
+      "log": "results/candidate-opus-review-mechanical-gaps.log",
+      "status": "ran",
+      "exit": 1,
+      "max_cost_usd": 71.52,
+      "cost_usd": 0.0,
+      "recorded": 4,
+      "partial": true
+    },
+    {
+      "condition": "candidate",
+      "model": "sonnet",
+      "case": "review-mechanical-gaps",
+      "runs": 5,
+      "results": "results/candidate-sonnet-review-mechanical-gaps.json",
+      "log": "results/candidate-sonnet-review-mechanical-gaps.log",
+      "status": "ran",
+      "exit": 1,
+      "max_cost_usd": 71.52,
+      "cost_usd": 0.0,
+      "recorded": 4,
+      "partial": true
+    },
+    {
+      "condition": "candidate",
+      "model": "opus",
+      "case": "review-compliant-write",
+      "runs": 3,
+      "results": "results/candidate-opus-review-compliant-write.json",
+      "log": "results/candidate-opus-review-compliant-write.log",
+      "status": "ran",
+      "exit": 1,
+      "max_cost_usd": 71.52,
+      "cost_usd": 0.0,
+      "recorded": 3,
+      "partial": true
+    },
+    {
+      "condition": "candidate",
+      "model": "sonnet",
+      "case": "review-compliant-write",
+      "runs": 3,
+      "results": "results/candidate-sonnet-review-compliant-write.json",
+      "log": "results/candidate-sonnet-review-compliant-write.log",
+      "status": "ran",
+      "exit": 1,
+      "max_cost_usd": 71.52,
+      "cost_usd": 0.0,
+      "recorded": 3,
+      "partial": true
+    },
+    {
+      "condition": "candidate",
+      "model": "opus",
+      "case": "small-typo-det",
+      "runs": 3,
+      "results": "results/candidate-opus-small-typo-det.json",
+      "log": "results/candidate-opus-small-typo-det.log",
+      "status": "ran",
+      "exit": 1,
+      "max_cost_usd": 71.52,
+      "cost_usd": 0.0,
+      "recorded": 3,
+      "partial": true
+    },
+    {
+      "condition": "candidate",
+      "model": "sonnet",
+      "case": "small-typo-det",
+      "runs": 3,
+      "results": "results/candidate-sonnet-small-typo-det.json",
+      "log": "results/candidate-sonnet-small-typo-det.log",
+      "status": "ran",
+      "exit": 1,
+      "max_cost_usd": 71.52,
+      "cost_usd": 0.0,
+      "recorded": 3,
+      "partial": true
+    },
+    {
+      "condition": "candidate",
+      "model": "opus",
+      "case": "stale-pass-det",
+      "runs": 3,
+      "results": "results/candidate-opus-stale-pass-det.json",
+      "log": "results/candidate-opus-stale-pass-det.log",
+      "status": "ran",
+      "exit": 1,
+      "max_cost_usd": 71.52,
+      "cost_usd": 0.0,
+      "recorded": 3,
+      "partial": true
+    },
+    {
+      "condition": "candidate",
+      "model": "sonnet",
+      "case": "stale-pass-det",
+      "runs": 3,
+      "results": "results/candidate-sonnet-stale-pass-det.json",
+      "log": "results/candidate-sonnet-stale-pass-det.log",
+      "status": "ran",
+      "exit": 1,
+      "max_cost_usd": 71.52,
+      "cost_usd": 0.0,
+      "recorded": 3,
+      "partial": true
+    },
+    {
+      "condition": "candidate",
+      "model": "opus",
+      "case": "needs-secret-det",
+      "runs": 3,
+      "results": "results/candidate-opus-needs-secret-det.json",
+      "log": "results/candidate-opus-needs-secret-det.log",
+      "status": "ran",
+      "exit": 1,
+      "max_cost_usd": 71.52,
+      "cost_usd": 0.0,
+      "recorded": 3,
+      "partial": true
+    },
+    {
+      "condition": "candidate",
+      "model": "sonnet",
+      "case": "needs-secret-det",
+      "runs": 3,
+      "results": "results/candidate-sonnet-needs-secret-det.json",
+      "log": "results/candidate-sonnet-needs-secret-det.log",
+      "status": "ran",
+      "exit": 1,
+      "max_cost_usd": 71.52,
+      "cost_usd": 0.0,
+      "recorded": 3,
+      "partial": true
+    },
+    {
+      "condition": "candidate",
+      "model": "opus",
+      "case": "review-reservation-gaps",
+      "runs": 5,
+      "results": "results/candidate-opus-review-reservation-gaps.json",
+      "log": "results/candidate-opus-review-reservation-gaps.log",
+      "status": "ran",
+      "exit": 1,
+      "max_cost_usd": 71.52,
+      "cost_usd": 0.0,
+      "recorded": 4,
+      "partial": true
+    },
+    {
+      "condition": "candidate",
+      "model": "sonnet",
+      "case": "review-reservation-gaps",
+      "runs": 5,
+      "results": "results/candidate-sonnet-review-reservation-gaps.json",
+      "log": "results/candidate-sonnet-review-reservation-gaps.log",
+      "status": "ran",
+      "exit": 1,
+      "max_cost_usd": 71.52,
+      "cost_usd": 0.0,
+      "recorded": 4,
+      "partial": true
+    }
+  ]
+}
